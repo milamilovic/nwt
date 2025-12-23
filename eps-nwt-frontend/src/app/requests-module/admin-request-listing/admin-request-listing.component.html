@@ -1,0 +1,11 @@
+<app-navbar-admin></app-navbar-admin>
+<div class="background">
+  <div class="placeholder">
+    <div class="h-background">
+      <h2>Real Estate Requests</h2>
+    </div>
+    <div *ngFor="let request of filteredRequests" class="card_div">
+      <app-admin-request-card [request]="request" ></app-admin-request-card>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,58 @@
+<mat-toolbar color="primary">
+  <img src="assets/electric-tower.png" alt="Logo" class="logo">
+  <h1 class="title">Electro Power </h1>
+  <span class="spacer"></span>
+  <mat-icon class="icon">
+    <span class="material-icons-outlined">menu</span>
+  </mat-icon>
+  <!--
+<span class="material-icons special-icon">account_circle</span>
+-->
+
+  <button mat-button type="button" class="text1" [matMenuTriggerFor]="accountMenu">My Account</button>
+  <mat-menu class="mat-menu-panel" #accountMenu="matMenu">
+
+    <button routerLink="/main" type="button" mat-menu-item class="text">
+      <span class="material-icons">home</span> Home
+    </button>
+
+    <button routerLink="/real-estate-registration" type="button" mat-menu-item class="text">
+      <span class="material-icons">assignment</span> Register Real Estate
+    </button>
+
+    <button routerLink="/request-appointment" type="button" mat-menu-item class="text">
+      <span class="material-icons">event</span> Request an appointment
+    </button>
+
+    <button routerLink="/household-consumption" type="button" mat-menu-item class="text">
+      <span class="material-icons">analytics</span> Household consumption
+    </button>
+
+    <button routerLink="/household-no-owner" type="button" mat-menu-item class="text">
+      <span class="material-icons">fact_check</span> Household Ownership Request
+    </button>
+
+    <button routerLink="/my-household-ownership-requests" type="button" mat-menu-item class="text">
+      <span class="material-icons">receipt_long</span> My Household Requests
+    </button>
+
+    <button routerLink="/real-estate-requests/{{this.userId}}/all" type="button" mat-menu-item class="text">
+      <span class="material-icons">list_alt</span> My Real Estate Requests
+    </button>
+
+    <button routerLink="/allow-household-access/search" type="button" mat-menu-item class="text">
+      <span class="material-icons">search</span> Allow household access
+    </button>
+
+    <button routerLink="/receipts" type="button" mat-menu-item class="text">
+      <span class="material-icons">receipt_long</span> Receipts
+    </button>
+
+    <button mat-menu-item type="button" class="text" (click)="menuItemClicked('logout')">
+      <span class="material-icons">logout</span> Logout
+    </button>
+
+  </mat-menu>
+
+  <div class="rectangle37"></div>
+</mat-toolbar>

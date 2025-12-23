@@ -1,0 +1,77 @@
+package com.example.epsnwtbackend.security;
+
+
+import java.io.IOException;
+
+import com.example.epsnwtbackend.utils.TokenUtils;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+import io.jsonwebtoken.ExpiredJwtException;
+
+public class TokenAuthenticationFilter extends OncePerRequestFilter {
+
+    private TokenUtils tokenUtils;
+
+    private UserDetailsService userDetailsService;
+
+    protected final Log LOGGER = LogFactory.getLog(getClass());
+
+    public TokenAuthenticationFilter(TokenUtils tokenHelper, UserDetailsService userDetailsService) {
+        this.tokenUtils = tokenHelper;
+        this.userDetailsService = userDetailsService;
+    }
+
+    @Override
+    public void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain) throws IOException, ServletException {
+
+        String username;
+        String path = request.getRequestURI();
+        logger.info("[Filter] Request path: {}"+ path);
+        if (path.startsWith("/users/login") ||
+                path.startsWith("/users/register") ||
+                path.startsWith("/users/auth/activate")) {
+            logger.info("[Filter] Skipping JWT validation for path: {}"+ path);
+
+            chain.doFilter(request, response);
+            return;
+        }
+
+
+        String authToken = tokenUtils.getToken(request);
+        logger.info("[Filter] Extracted token: {}"+ authToken);
+
+        try {
+            if (authToken != null) {
+
+                username = tokenUtils.getUsernameFromToken(authToken);
+                logger.info("[Filter] Username from token: {}"+ username);
+
+                if (username != null) {
+
+                    UserDetails userDetails = userDetailsService.loadUserByUsername(username);
+
+                    if (tokenUtils.validateToken(authToken, userDetails)) {
+
+                        TokenBasedAuthentication authentication = new TokenBasedAuthentication(userDetails);
+                        authentication.setToken(authToken);
+                        SecurityContextHolder.getContext().setAuthentication(authentication);
+                    }
+                }
+            }
+        } catch (ExpiredJwtException ex) {
+            LOGGER.debug("Token expired!");
+        }
+        chain.doFilter(request, response);
+    }
+
+}
